@@ -1,5 +1,6 @@
 using LogHub.Filtering;
 using LogHub.Formatting;
+using LogHub.Importing;
 using LogHub.Processing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -17,11 +18,11 @@ public sealed class LogProcessorTests
         var processor = new LogProcessor(
             new MinSeverityFilter(new FilterOptions("Info")), new MessageOnlyFormatter(), sink);
 
-        var result = processor.Process(new ListLineSource(
+        var result = processor.Process(new InMemoryImporter([
             "2026-01-15T10:00:00|Debug|отладка",
             "2026-01-15T10:00:01|Info|старт",
             "мусор",
-            "2026-01-15T10:00:02|Error|сбой"));
+            "2026-01-15T10:00:02|Error|сбой"]));
 
         Assert.AreEqual(new ProcessingResult(Written: 2, Skipped: 2), result);
         CollectionAssert.AreEqual(ExpectedTexts, sink.Texts);

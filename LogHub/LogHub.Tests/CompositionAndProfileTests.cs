@@ -1,7 +1,7 @@
 using LogHub.Composition;
 using LogHub.Configuration;
+using LogHub.Importing;
 using LogHub.Processing;
-using LogHub.Reading;
 using LogHub.Sinks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -15,6 +15,8 @@ public sealed class CompositionAndProfileTests
     {
         ["sink"] = "memory",
         ["format"] = "unknown",
+        ["source"] = "memory",
+        ["memory"] = "2026-01-15T10:00:00|Info|старт;2026-01-15T10:00:01|Error|сбой",
         ["minSeverity"] = "Warning",
     };
 
@@ -26,8 +28,6 @@ public sealed class CompositionAndProfileTests
         var sink = new RecordingSink();
         var services = new ServiceCollection().AddLogHub(Settings, "не читается");
         services.AddSingleton<ISinkFactory>(new StubSinkFactory("memory", sink));
-        services.AddSingleton<ILineSource>(new ListLineSource(
-            "2026-01-15T10:00:00|Info|старт", "2026-01-15T10:00:01|Error|сбой"));
 
         using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
         var result = provider.GetRequiredService<LogHubApplication>().Run();
