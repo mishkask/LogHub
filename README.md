@@ -1,6 +1,6 @@
 # LogHub
 
-[![build](https://github.com/ЛОГИН/LogHub/actions/workflows/build.yml/badge.svg?branch=develop)](https://github.com/ЛОГИН/LogHub/actions/workflows/build.yml)
+[![build](https://github.com/mishkask/LogHub/actions/workflows/build.yml/badge.svg?branch=develop)](https://github.com/mishkask/LogHub/actions/workflows/build.yml)
 
 Система сбора и обработки логов. Лабораторные работы по дисциплине
 «Технологии и методы программирования».
