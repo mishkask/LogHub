@@ -1,0 +1,51 @@
+    at LogHub.Orphan.Line() — продолжение без заголовка
+2026-11-20 10:00:30 [DEBUG] Проверка очереди импорта #1
+2026-11-20 10:01:10 [INFO] Пакет записей обработан #2
+2026-11-20 10:01:34 [INFO] Пакет записей обработан #3
+2026-11-20 10:01:52 [WARN] Очередь заполнена на 80% #4
+2026-11-20 10:02:01 [ERROR] Не удалось записать пакет #5
+System.IO.IOException: Устройство недоступно
+   at LogHub.Sinks.FileSink.Write(String text) in C:\src\FileSink.cs:line 12
+   at LogHub.Processing.LogProcessor.Process(ILogImporter importer)
+это посторонняя строка без даты и отступа
+2026-11-20 10:02:13 [INFO] Пакет записей обработан #6
+2026-11-20 10:02:14 [FATAL] Сервис остановлен из-за ошибки #7
+java.lang.IllegalStateException: pool closed
+	at app.Pool.take(Pool.java:41)
+Caused by: java.net.SocketTimeoutException: timeout
+	... 3 more
+2026-11-20 10:02:36 [INFO] Пакет записей обработан #8
+2026-11-20 10:03:09 [ERROR] Не удалось записать пакет #9
+System.IO.IOException: Устройство недоступно
+   at LogHub.Sinks.FileSink.Write(String text) in C:\src\FileSink.cs:line 12
+   at LogHub.Processing.LogProcessor.Process(ILogImporter importer)
+2026-13-45 99:00:00 [ERROR] невозможная дата
+   at Broken.Trace()
+2026-11-20 10:03:39 [WARN] Очередь заполнена на 80% #10
+2026-11-20 10:04:18 [INFO] Пакет записей обработан #11
+2026-11-20 10:04:24 [DEBUG] Проверка очереди импорта #12
+2026-11-20 10:04:46 [DEBUG] Проверка очереди импорта #13
+2026-11-20 10:05:22 [INFO] Пакет записей обработан #14
+2026-11-20 10:30:00 нет уровня в скобках
+2026-11-20 10:06:02 [INFO] Пакет записей обработан #15
+2026-11-20 10:06:05 [WARN] Очередь заполнена на 80% #16
+2026-11-20 10:06:30 [ERROR] Не удалось записать пакет #17
+System.IO.IOException: Устройство недоступно
+   at LogHub.Sinks.FileSink.Write(String text) in C:\src\FileSink.cs:line 12
+   at LogHub.Processing.LogProcessor.Process(ILogImporter importer)
+2026-11-20 10:31:00 [NOTICE] неизвестный уровень
+2026-11-20 10:06:41 [INFO] Пакет записей обработан #18
+2026-11-20 10:07:10 [FATAL] Сервис остановлен из-за ошибки #19
+java.lang.IllegalStateException: pool closed
+	at app.Pool.take(Pool.java:41)
+Caused by: java.net.SocketTimeoutException: timeout
+	... 3 more
+2026-11-20 10:07:38 [INFO] Пакет записей обработан #20
+2026-11-20 10:32:00 [INFO]
+2026-11-20 10:07:49 [ERROR] Не удалось записать пакет #21
+System.IO.IOException: Устройство недоступно
+   at LogHub.Sinks.FileSink.Write(String text) in C:\src\FileSink.cs:line 12
+   at LogHub.Processing.LogProcessor.Process(ILogImporter importer)
+2026-11-20 10:08:00 [WARN] Очередь заполнена на 80% #22
+2026-11-20 10:08:16 [INFO] Пакет записей обработан #23
+2026-11-20 10:08:20 [DEBUG] Проверка очереди импорта #24
