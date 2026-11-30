@@ -1,22 +1,24 @@
 using LogHub.Filtering;
 using LogHub.Formatting;
-using LogHub.Parsing;
-using LogHub.Reading;
+using LogHub.Importing;
 using LogHub.Sinks;
 
 namespace LogHub.Processing;
 
-/// <summary>Задаёт только порядок шагов: чтение, разбор, фильтр, формат, запись.</summary>
+/// <summary>
+/// Фильтрует, форматирует и записывает. Откуда берутся записи, решает
+/// переданная стратегия импорта.
+/// </summary>
 public sealed class LogProcessor(MinSeverityFilter filter, ILogFormatter formatter, ILogSink sink)
 {
-    public ProcessingResult Process(ILineSource source)
+    public ProcessingResult Process(ILogImporter importer)
     {
         var written = 0;
         var skipped = 0;
 
-        foreach (var line in source.ReadLines())
+        foreach (var item in importer.Import())
         {
-            if (!PipeLogParser.TryParse(line, out var record) || !filter.Accepts(record))
+            if (item.Record is not { } record || !filter.Accepts(record))
             {
                 skipped++;
                 continue;
