@@ -1,8 +1,8 @@
-using LogHub.Reading;
+using LogHub.Importing;
 
 namespace LogHub.Processing;
 
-public sealed class LogHubApplication(LogProcessor processor, ILineSource source)
+public sealed class LogHubApplication(LogProcessor processor, ILogImporter importer)
 {
-    public ProcessingResult Run() => processor.Process(source);
+    public ProcessingResult Run() => processor.Process(importer);
 }

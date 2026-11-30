@@ -1,14 +1,8 @@
 using LogHub.Configuration;
 using LogHub.Core;
-using LogHub.Reading;
 using LogHub.Sinks;
 
 namespace LogHub.Tests;
-
-internal sealed class ListLineSource(params string[] lines) : ILineSource
-{
-    public IEnumerable<string> ReadLines() => lines;
-}
 
 internal sealed class RecordingSink : ILogSink
 {

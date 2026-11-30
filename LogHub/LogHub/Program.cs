@@ -1,12 +1,19 @@
 using LogHub.Composition;
 using LogHub.Configuration;
+using LogHub.Graphs;
 using LogHub.Processing;
 using Microsoft.Extensions.DependencyInjection;
 
 if (args.Length != 1)
 {
-    Console.Error.WriteLine("Использование: LogHub <файл лога>");
+    Console.Error.WriteLine("Использование: LogHub <файл лога> | LogHub --graph");
     return 1;
+}
+
+if (args[0] == "--graph")
+{
+    ServiceGraphDemo.Print(Console.Out);
+    return 0;
 }
 
 var services = new ServiceCollection().AddLogHub(ConfigFile.Load("loghub.config"), args[0]);

@@ -38,7 +38,7 @@ public sealed class SinkRoutingTests
     [TestMethod]
     public void DiscoveryFindsAllBuiltInSinks()
     {
-        var factories = CompositionRoot.DiscoverSinkFactories().ToList();
+        var factories = CompositionRoot.Discover(typeof(ISinkFactory)).ToList();
 
         CollectionAssert.IsSubsetOf(BuiltInFactories, factories);
     }
