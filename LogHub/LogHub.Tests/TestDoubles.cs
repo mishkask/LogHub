@@ -1,3 +1,4 @@
+using LogHub.Configuration;
 using LogHub.Core;
 using LogHub.Reading;
 using LogHub.Sinks;
@@ -20,5 +21,5 @@ internal sealed class StubSinkFactory(string name, ILogSink sink) : ISinkFactory
 {
     public string Name => name;
 
-    public ILogSink Open(IReadOnlyDictionary<string, string> settings) => sink;
+    public ILogSink Open(IConfigService config) => sink;
 }

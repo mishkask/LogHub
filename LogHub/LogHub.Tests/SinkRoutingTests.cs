@@ -1,4 +1,6 @@
 using LogHub.Composition;
+using LogHub.Composition.Sinks;
+using LogHub.Configuration;
 using LogHub.Sinks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -7,9 +9,10 @@ namespace LogHub.Tests;
 [TestClass]
 public sealed class SinkRoutingTests
 {
-    private static readonly string[] BuiltInSinks = ["console", "database", "file"];
+    private static readonly Type[] BuiltInFactories =
+        [typeof(ConsoleSinkFactory), typeof(DatabaseSinkFactory), typeof(FileSinkFactory)];
 
-    private static Dictionary<string, string> Settings(string sink) => new() { ["sink"] = sink };
+    private static ConfigService Settings(string sink) => new(new Dictionary<string, string> { ["sink"] = sink });
 
     [TestMethod]
     public void CatalogOpensSinkNamedInSettings()
@@ -35,8 +38,8 @@ public sealed class SinkRoutingTests
     [TestMethod]
     public void DiscoveryFindsAllBuiltInSinks()
     {
-        var names = CompositionRoot.DiscoverSinks().Select(factory => factory.Name).ToList();
+        var factories = CompositionRoot.DiscoverSinkFactories().ToList();
 
-        CollectionAssert.IsSubsetOf(BuiltInSinks, names);
+        CollectionAssert.IsSubsetOf(BuiltInFactories, factories);
     }
 }
