@@ -6,12 +6,10 @@ namespace LogHub.Tests;
 [TestClass]
 public sealed class PipeLogParserTests
 {
-    private readonly PipeLogParser _parser = new();
-
     [TestMethod]
     public void ParsesDateSeverityAndMessage()
     {
-        Assert.IsTrue(_parser.TryParse("2026-01-15T10:00:02| Error |  Нет файла ", out var record));
+        Assert.IsTrue(PipeLogParser.TryParse("2026-01-15T10:00:02| Error |  Нет файла ", out var record));
 
         Assert.AreEqual(new DateTime(2026, 1, 15, 10, 0, 2), record.Date);
         Assert.AreEqual("Error", record.Severity);
@@ -21,7 +19,7 @@ public sealed class PipeLogParserTests
     [TestMethod]
     public void KeepsSeparatorInsideMessage()
     {
-        Assert.IsTrue(_parser.TryParse("2026-01-15T10:00:00|Info|a|b|c", out var record));
+        Assert.IsTrue(PipeLogParser.TryParse("2026-01-15T10:00:00|Info|a|b|c", out var record));
 
         Assert.AreEqual("a|b|c", record.Message);
     }
@@ -33,7 +31,7 @@ public sealed class PipeLogParserTests
     [DataRow("не дата|Info|сообщение")]
     public void RejectsMalformedLine(string line)
     {
-        Assert.IsFalse(_parser.TryParse(line, out var record));
+        Assert.IsFalse(PipeLogParser.TryParse(line, out var record));
         Assert.IsNull(record);
     }
 }

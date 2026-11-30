@@ -1,6 +1,5 @@
 using LogHub.Filtering;
 using LogHub.Formatting;
-using LogHub.Parsing;
 using LogHub.Processing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -16,7 +15,7 @@ public sealed class LogProcessorTests
     {
         var sink = new RecordingSink();
         var processor = new LogProcessor(
-            new PipeLogParser(), new MinSeverityFilter("Info"), new MessageOnlyFormatter(), sink);
+            new MinSeverityFilter("Info"), new MessageOnlyFormatter(), sink);
 
         var result = processor.Process(new ListLineSource(
             "2026-01-15T10:00:00|Debug|отладка",

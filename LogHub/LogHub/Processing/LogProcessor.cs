@@ -7,7 +7,7 @@ using LogHub.Sinks;
 namespace LogHub.Processing;
 
 /// <summary>Задаёт только порядок шагов: чтение, разбор, фильтр, формат, запись.</summary>
-public sealed class LogProcessor(ILogParser parser, ILogFilter filter, ILogFormatter formatter, ILogSink sink)
+public sealed class LogProcessor(MinSeverityFilter filter, ILogFormatter formatter, ILogSink sink)
 {
     public ProcessingResult Process(ILineSource source)
     {
@@ -16,7 +16,7 @@ public sealed class LogProcessor(ILogParser parser, ILogFilter filter, ILogForma
 
         foreach (var line in source.ReadLines())
         {
-            if (!parser.TryParse(line, out var record) || !filter.Accepts(record))
+            if (!PipeLogParser.TryParse(line, out var record) || !filter.Accepts(record))
             {
                 skipped++;
                 continue;

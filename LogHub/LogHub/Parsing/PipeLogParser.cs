@@ -5,9 +5,10 @@ using LogHub.Core;
 namespace LogHub.Parsing;
 
 /// <summary>Формат «дата|уровень|сообщение».</summary>
-public sealed class PipeLogParser : ILogParser
+public static class PipeLogParser
 {
-    public bool TryParse(string line, [NotNullWhen(true)] out LogRecord? record)
+    /// <returns>false, если строка не соответствует формату.</returns>
+    public static bool TryParse(string line, [NotNullWhen(true)] out LogRecord? record)
     {
         record = null;
         var parts = line.Split('|', 3);

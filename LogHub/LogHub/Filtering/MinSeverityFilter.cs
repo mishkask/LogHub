@@ -2,7 +2,7 @@ using LogHub.Core;
 
 namespace LogHub.Filtering;
 
-public sealed class MinSeverityFilter(string minSeverity) : ILogFilter
+public sealed class MinSeverityFilter(string minSeverity)
 {
     private readonly int _minRank = SeverityScale.Rank(minSeverity);
 

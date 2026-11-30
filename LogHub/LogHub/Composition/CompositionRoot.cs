@@ -19,7 +19,6 @@ public static class CompositionRoot
         using (sink as IDisposable)
         {
             var processor = new LogProcessor(
-                new PipeLogParser(),
                 new MinSeverityFilter(settings["minSeverity"]),
                 CreateFormatter(settings["format"]),
                 sink);
