@@ -18,7 +18,45 @@ public sealed class DependencyGraph
     }
 
     /// <summary>Обход в глубину, реализация через yield return.</summary>
-    public static IEnumerable<Node> DepthFirst(Node? start)
+    /// <param name="start">Начальная вершина этого графа; null даёт пустой обход.</param>
+    public IEnumerable<Node> DepthFirst(Node? start)
+    {
+        EnsureOwned(start);
+        return WalkDepthFirst(start);
+    }
+
+    /// <summary>Обход в ширину, реализация через yield return.</summary>
+    public IEnumerable<Node> BreadthFirst(Node? start)
+    {
+        EnsureOwned(start);
+        return WalkBreadthFirst(start);
+    }
+
+    /// <summary>Тот же обход в глубину на итераторе, написанном вручную.</summary>
+    public IEnumerable<Node> DepthFirstManual(Node? start)
+    {
+        EnsureOwned(start);
+        return new GraphTraversal(() => new DepthFirstIterator(start));
+    }
+
+    /// <summary>Тот же обход в ширину на итераторе, написанном вручную.</summary>
+    public IEnumerable<Node> BreadthFirstManual(Node? start)
+    {
+        EnsureOwned(start);
+        return new GraphTraversal(() => new BreadthFirstIterator(start));
+    }
+
+    // Проверка вынесена из методов с yield return: там она выполнилась бы
+    // только при первом MoveNext, а не при вызове.
+    private void EnsureOwned(Node? start)
+    {
+        if (start is not null && !_nodes.Contains(start))
+        {
+            throw new ArgumentException($"Вершина '{start}' не принадлежит графу", nameof(start));
+        }
+    }
+
+    private static IEnumerable<Node> WalkDepthFirst(Node? start)
     {
         if (start is null)
         {
@@ -47,8 +85,7 @@ public sealed class DependencyGraph
         }
     }
 
-    /// <summary>Обход в ширину, реализация через yield return.</summary>
-    public static IEnumerable<Node> BreadthFirst(Node? start)
+    private static IEnumerable<Node> WalkBreadthFirst(Node? start)
     {
         if (start is null)
         {

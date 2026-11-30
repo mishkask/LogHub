@@ -26,8 +26,8 @@ public static class ServiceGraphDemo
     public static void Print(TextWriter output)
     {
         var (graph, root) = Build();
-        output.WriteLine("В глубину: " + string.Join(", ", DependencyGraph.DepthFirst(root)));
-        output.WriteLine("В ширину:  " + string.Join(", ", DependencyGraph.BreadthFirst(root)));
+        output.WriteLine("В глубину: " + string.Join(", ", graph.DepthFirst(root)));
+        output.WriteLine("В ширину:  " + string.Join(", ", graph.BreadthFirst(root)));
 
         var cycle = graph.FindCycle();
         output.WriteLine(cycle is null ? "Циклов нет" : "Цикл: " + string.Join(" -> ", cycle));

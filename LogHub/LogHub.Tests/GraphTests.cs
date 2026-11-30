@@ -6,6 +6,8 @@ namespace LogHub.Tests;
 [TestClass]
 public sealed class GraphTests
 {
+    private const string ExpectedPairs = "AA AB AC AD AE AF BB BD BE BF DD EE EF FF CC CF";
+
     // Эталонный граф: A -> B, C; B -> D, E; C -> F; E -> F.
     private static (DependencyGraph Graph, Node Root) Reference()
     {
@@ -26,39 +28,63 @@ public sealed class GraphTests
     private static string Names(IEnumerable<Node> nodes) => string.Concat(nodes.Select(node => node.Name));
 
     [TestMethod]
-    public void DepthFirstOrderOnReferenceGraph() =>
-        Assert.AreEqual("ABDEFC", Names(DependencyGraph.DepthFirst(Reference().Root)));
+    public void DepthFirstOrderOnReferenceGraph()
+    {
+        var (graph, root) = Reference();
+
+        Assert.AreEqual("ABDEFC", Names(graph.DepthFirst(root)));
+    }
 
     [TestMethod]
-    public void BreadthFirstOrderOnReferenceGraph() =>
-        Assert.AreEqual("ABCDEF", Names(DependencyGraph.BreadthFirst(Reference().Root)));
+    public void BreadthFirstOrderOnReferenceGraph()
+    {
+        var (graph, root) = Reference();
+
+        Assert.AreEqual("ABCDEF", Names(graph.BreadthFirst(root)));
+    }
 
     [TestMethod]
     public void ManualAndYieldIteratorsGiveSameSequence()
     {
-        var (graph, _) = ServiceGraphDemo.Build();
-
-        foreach (var node in graph.Nodes.Concat(Reference().Graph.Nodes))
+        foreach (var graph in new[] { ServiceGraphDemo.Build().Graph, Reference().Graph })
         {
-            Assert.AreEqual(Names(DependencyGraph.DepthFirst(node)), Names(GraphTraversal.DepthFirst(node)));
-            Assert.AreEqual(Names(DependencyGraph.BreadthFirst(node)), Names(GraphTraversal.BreadthFirst(node)));
+            foreach (var node in graph.Nodes)
+            {
+                Assert.AreEqual(Names(graph.DepthFirst(node)), Names(graph.DepthFirstManual(node)));
+                Assert.AreEqual(Names(graph.BreadthFirst(node)), Names(graph.BreadthFirstManual(node)));
+            }
         }
     }
 
     [TestMethod]
-    [DataRow(false)]
-    [DataRow(true)]
-    public void NestedForeachGivesCorrectPairs(bool manual)
+    public void NestedForeachFromAssignmentGivesCorrectPairs()
     {
-        Func<Node, IEnumerable<Node>> depth = manual ? GraphTraversal.DepthFirst : DependencyGraph.DepthFirst;
-        Func<Node, IEnumerable<Node>> breadth = manual ? GraphTraversal.BreadthFirst : DependencyGraph.BreadthFirst;
+        var (graph, root) = Reference();
         var pairs = new List<string>();
 
-        // Один и тот же объект перечисления используется и снаружи, и внутри.
-        var outer = depth(Reference().Root);
+        // Тот же вид вызова, что в задании.
+        foreach (var service in graph.DepthFirst(root))
+        {
+            foreach (var dependency in graph.BreadthFirst(service))
+            {
+                pairs.Add(service.Name + dependency.Name);
+            }
+        }
+
+        Assert.AreEqual(ExpectedPairs, string.Join(' ', pairs));
+    }
+
+    [TestMethod]
+    public void NestedForeachWorksWithManualIterators()
+    {
+        var (graph, root) = Reference();
+        var pairs = new List<string>();
+
+        // Один объект перечисления используется и снаружи, и внутри цикла.
+        var outer = graph.DepthFirstManual(root);
         foreach (var service in outer)
         {
-            foreach (var dependency in breadth(service))
+            foreach (var dependency in graph.BreadthFirstManual(service))
             {
                 pairs.Add(service.Name + dependency.Name);
             }
@@ -66,14 +92,11 @@ public sealed class GraphTests
             Assert.AreEqual(6, outer.Count());
         }
 
-        Assert.AreEqual(
-            "AA AB AC AD AE AF BB BD BE BF DD EE EF FF CC CF", string.Join(' ', pairs));
+        Assert.AreEqual(ExpectedPairs, string.Join(' ', pairs));
     }
 
     [TestMethod]
-    [DataRow(false)]
-    [DataRow(true)]
-    public void CycleDoesNotLoopForever(bool manual)
+    public void CycleDoesNotLoopForever()
     {
         var graph = new DependencyGraph();
         var a = graph.Add("A");
@@ -81,8 +104,21 @@ public sealed class GraphTests
         a.DependsOn(b);
         b.DependsOn(a, b);
 
-        Assert.AreEqual("AB", Names(manual ? GraphTraversal.DepthFirst(a) : DependencyGraph.DepthFirst(a)));
-        Assert.AreEqual("AB", Names(manual ? GraphTraversal.BreadthFirst(a) : DependencyGraph.BreadthFirst(a)));
+        Assert.AreEqual("AB", Names(graph.DepthFirst(a)));
+        Assert.AreEqual("AB", Names(graph.BreadthFirst(a)));
+        Assert.AreEqual("AB", Names(graph.DepthFirstManual(a)));
+        Assert.AreEqual("AB", Names(graph.BreadthFirstManual(a)));
+    }
+
+    [TestMethod]
+    public void TraversalRejectsNodeOfAnotherGraph()
+    {
+        var stranger = new DependencyGraph().Add("X");
+        var (graph, _) = Reference();
+
+        // Ошибка возникает сразу при вызове, ещё до перечисления.
+        Assert.ThrowsExactly<ArgumentException>(() => graph.DepthFirst(stranger));
+        Assert.ThrowsExactly<ArgumentException>(() => graph.BreadthFirstManual(stranger));
     }
 
     [TestMethod]
@@ -103,24 +139,24 @@ public sealed class GraphTests
     public void EmptyGraphGivesEmptyTraversals()
     {
         var graph = new DependencyGraph();
-        var start = graph.Nodes.Count > 0 ? graph.Nodes[0] : null;
 
-        Assert.AreEqual("", Names(DependencyGraph.DepthFirst(start)));
-        Assert.AreEqual("", Names(DependencyGraph.BreadthFirst(start)));
-        Assert.AreEqual("", Names(GraphTraversal.DepthFirst(start)));
-        Assert.AreEqual("", Names(GraphTraversal.BreadthFirst(start)));
+        Assert.AreEqual("", Names(graph.DepthFirst(null)));
+        Assert.AreEqual("", Names(graph.BreadthFirst(null)));
+        Assert.AreEqual("", Names(graph.DepthFirstManual(null)));
+        Assert.AreEqual("", Names(graph.BreadthFirstManual(null)));
         Assert.IsNull(graph.FindCycle());
     }
 
     [TestMethod]
     public void SingleVertexGraph()
     {
-        var node = new DependencyGraph().Add("A");
+        var graph = new DependencyGraph();
+        var node = graph.Add("A");
 
-        Assert.AreEqual("A", Names(DependencyGraph.DepthFirst(node)));
-        Assert.AreEqual("A", Names(DependencyGraph.BreadthFirst(node)));
-        Assert.AreEqual("A", Names(GraphTraversal.DepthFirst(node)));
-        Assert.AreEqual("A", Names(GraphTraversal.BreadthFirst(node)));
+        Assert.AreEqual("A", Names(graph.DepthFirst(node)));
+        Assert.AreEqual("A", Names(graph.BreadthFirst(node)));
+        Assert.AreEqual("A", Names(graph.DepthFirstManual(node)));
+        Assert.AreEqual("A", Names(graph.BreadthFirstManual(node)));
     }
 
     [TestMethod]
