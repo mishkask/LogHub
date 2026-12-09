@@ -73,7 +73,7 @@ public sealed class ImporterTests
     {
         var sink = new RecordingSink();
         var processor = new LogProcessor(
-            new MinSeverityFilter(new FilterOptions("Debug")), new MessageOnlyFormatter(), sink);
+            new FilterChain([new MinSeverityFilter(new FilterOptions("Debug"))]), new MessageOnlyFormatter(), sink);
 
         var pipe = processor.Process(new InMemoryImporter(["2026-01-15T10:00:00|Info|один"]));
         var multiline = processor.Process(FromText("2026-01-15 10:00:00 [INFO] два\n2026-01-15 10:00:01 [INFO] три"));
