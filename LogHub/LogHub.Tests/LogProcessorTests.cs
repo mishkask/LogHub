@@ -16,7 +16,7 @@ public sealed class LogProcessorTests
     {
         var sink = new RecordingSink();
         var processor = new LogProcessor(
-            new MinSeverityFilter(new FilterOptions("Info")), new MessageOnlyFormatter(), sink);
+            new FilterChain([new MinSeverityFilter(new FilterOptions("Info"))]), new MessageOnlyFormatter(), sink);
 
         var result = processor.Process(new InMemoryImporter([
             "2026-01-15T10:00:00|Debug|отладка",

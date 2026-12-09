@@ -1,10 +1,14 @@
+using System.Globalization;
 using LogHub.Configuration;
 using LogHub.Filtering;
 using LogHub.Formatting;
 using LogHub.Importing;
+using LogHub.Mediation;
+using LogHub.Events;
 using LogHub.Processing;
 using LogHub.Sinks;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace LogHub.Composition;
 
@@ -19,12 +23,15 @@ public static class CompositionRoot
         effective.TryAdd("connection", "local");
         effective.TryAdd("source", "pipe");
         effective.TryAdd("memory", "");
+        effective.TryAdd("filters", "severity");
+        effective.TryAdd("observers", "");
+        effective.TryAdd("overloadAfter", int.MaxValue.ToString(CultureInfo.InvariantCulture));
         effective["input"] = logPath;
 
         services.AddSingleton<IConfigService>(new ConfigService(effective));
         services.AddSingleton(new FilterOptions(effective["minSeverity"]));
 
-        services.AddSingleton<MinSeverityFilter>();
+        services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton(typeof(ILogFormatter), FormatterType(effective["format"]));
 
         foreach (var factory in Discover(typeof(IImporterFactory)))
@@ -37,8 +44,25 @@ public static class CompositionRoot
             services.AddSingleton(typeof(ISinkFactory), factory);
         }
 
+        foreach (var factory in Discover(typeof(IFilterFactory)))
+        {
+            services.AddSingleton(typeof(IFilterFactory), factory);
+        }
+
+        services.AddSingleton<FilterChainBuilder>();
+        services.AddSingleton(provider => provider.GetRequiredService<FilterChainBuilder>().Build());
+
+        // Наблюдатель и посредник.
+        services.AddSingleton(_ => ObserverSetup.Create(effective["observers"], Console.Out, Console.Error));
+        services.AddSingleton<IPipelineMediator, PipelineMediator>();
+        services.AddSingleton(provider => new LoadMonitor(
+            provider.GetRequiredService<IPipelineMediator>(),
+            int.Parse(effective["overloadAfter"], CultureInfo.InvariantCulture)));
+
         services.AddSingleton<ImporterCatalog>();
-        services.AddSingleton<ILogImporter, ConfiguredImporter>();
+        services.AddSingleton<ConfiguredImporter>();
+        services.AddSingleton<ILogImporter>(provider => new ThrottledImporter(
+            provider.GetRequiredService<ConfiguredImporter>(), provider.GetRequiredService<IPipelineMediator>()));
         services.AddSingleton<SinkCatalog>();
         services.AddSingleton<ILogSink, ConfiguredSink>();
         services.AddSingleton<LogProcessor>();
@@ -56,6 +80,7 @@ public static class CompositionRoot
         "json" => typeof(JsonFormatter),
         "csv" => typeof(CsvFormatter),
         "jsonl" => typeof(JsonLinesFormatter),
+        "entries" => typeof(EntryTextFormatter),
         _ => typeof(MessageOnlyFormatter),
     };
 }
